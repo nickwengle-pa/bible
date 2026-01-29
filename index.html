@@ -5,334 +5,1090 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bible Study Companion</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-XxZxcpEnS3aFjX1H9OjMT0SqnX+ku0kEYyvgnW1oxkZ+MfZ+GSDkqH2k7Mep6S6aOZ+oM8l9nN1Ns26tveL5mQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&family=Open+Sans:wght@400;600&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap'); 
-        
-        body { font-family: 'Open Sans', sans-serif; background-color: #f3f4f6; overscroll-behavior: none; position: fixed; width: 100%; height: 100%; }
-        h1, h2, h3, h4 { font-family: 'Merriweather', serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&display=swap');
 
-        /* Tabs */
-        .tab-content { display: none; height: 100%; flex-direction: column; }
-        .tab-content.active { display: flex; }
-        .sidebar-transition { transition: transform 0.3s ease-in-out; }
-
-        /* UI Elements */
-        .nav-section-title { padding: 1rem 1.5rem 0.5rem; font-size: 0.70rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; font-weight: 700; }
-        .nav-btn.active { background-color: #2563eb; color: white; border-left: 4px solid #1e3a8a; }
-        .verse-highlight { background-color: #fffbeb; border-left: 4px solid #f59e0b; padding: 1rem; margin: 1rem 0; font-style: italic; font-family: 'Merriweather', serif; }
-        .scholar-note { background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 0.5rem; padding: 1rem; margin-top: 1rem; }
-        .commentary-gem { background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #22c55e; padding: 1rem; margin-top: 1.5rem; border-radius: 0.5rem; }
-        
-        /* Scripture Block */
-        .scripture-text-block { background-color: #fdfbf7; border: 1px solid #e5e7eb; padding: 1.5rem; border-radius: 0.5rem; font-family: 'Merriweather', serif; color: #374151; line-height: 1.8; margin-bottom: 2rem; position: relative; }
-        .scripture-text-block::before { content: "ESV"; position: absolute; top: 0; right: 0; background: #e5e7eb; color: #6b7280; font-size: 0.7rem; font-family: 'Open Sans', sans-serif; padding: 2px 6px; border-bottom-left-radius: 4px; font-weight: bold; }
-        .verse-num { font-size: 0.75rem; color: #9ca3af; vertical-align: super; margin-right: 4px; font-weight: bold; font-family: 'Open Sans', sans-serif; }
-
-        /* Handout */
-        .handout-sheet { background-color: white; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); padding: 2rem; max-width: 800px; margin: 0 auto; position: relative; min-height: 600px; }
-        .handout-sheet::before { content: ""; position: absolute; top: 0; left: 2rem; bottom: 0; border-left: 2px solid #fecaca; }
-        .handout-title { font-family: 'Courier New', Courier, monospace; font-weight: bold; text-transform: uppercase; border-bottom: 2px solid #374151; padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
-
-        /* Sketchpad */
-        #sketchpad-container { flex-grow: 1; position: relative; background-color: #fff; background-image: radial-gradient(#d1d5db 1px, transparent 1px); background-size: 24px 24px; overflow: hidden; border-radius: 0.75rem; border: 1px solid #e5e7eb; touch-action: none; }
-        .tool-btn.active { background-color: #dbeafe; border-color: #2563eb; color: #2563eb; transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .spinner { border: 3px solid rgba(0, 0, 0, 0.1); border-radius: 50%; border-top: 3px solid #2563eb; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-        /* Bible Styles */
-        .bible-text { font-family: 'Merriweather', serif; line-height: 2; font-size: 1.1rem; color: #374151; white-space: pre-wrap; }
-        .esv-text h2 { font-size: 1.2rem; font-weight: bold; margin-top: 1rem; color: #1f2937; }
-        .esv-text [class^="chapter-num"] { font-size: 1.5em; font-weight: bold; margin-right: 5px; }
-        .esv-text [class^="verse-num"] { font-size: 0.75em; font-weight: bold; vertical-align: super; color: #9ca3af; margin-right: 3px; }
-        /* YV Content */
-        .yv-content .v { font-size: 0.75em; font-weight: bold; vertical-align: super; color: #ef4444; margin-right: 3px; }
-        .yv-content .p { margin-bottom: 1rem; }
-        .yv-content .q { font-style: italic; color: #555; margin-left: 1rem; display: block; }
-        
-        .audio-btn { display: inline-flex; align-items: center; padding: 2px 8px; background-color: #e0e7ff; color: #4338ca; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: 8px; cursor: pointer; transition: background-color 0.2s; }
-        .audio-btn:hover { background-color: #c7d2fe; }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: #f3f4f6;
+            overscroll-behavior: none;
+            position: fixed;
+            inset: 0;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Merriweather', serif;
+        }
+        .tab-content {
+            display: none;
+            height: 100%;
+            flex-direction: column;
+        }
+        .tab-content.active {
+            display: flex;
+        }
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+        .nav-section-title {
+            padding: 1rem 1.5rem 0.5rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: #6b7280;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .nav-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-left: 4px solid #1e3a8a;
+        }
+        .scripture-text-block {
+            background: #fdfbf7;
+            border: 1px solid #e5e7eb;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            line-height: 1.8;
+            position: relative;
+            font-family: 'Merriweather', serif;
+        }
+        .scripture-text-block::before {
+            content: 'ESV';
+            position: absolute;
+            top: 0;
+            right: 0;
+            padding: 0.25rem 0.5rem;
+            background: #e5e7eb;
+            color: #6b7280;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border-bottom-left-radius: 0.5rem;
+        }
+        .verse-num {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            font-weight: 700;
+            margin-right: 0.25rem;
+            vertical-align: super;
+        }
+        .handout-sheet {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            min-height: 620px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(30, 58, 138, 0.08);
+        }
+        .handout-sheet::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-left: 2px solid #fecaca;
+            margin-left: 2rem;
+        }
+        .handout-title {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 0.75rem;
+        }
+        #sketchpad-container {
+            position: relative;
+            flex-grow: 1;
+            background: radial-gradient(#d1d5db 1px, transparent 1px);
+            background-size: 24px 24px;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            touch-action: none;
+        }
+        .tool-btn.active {
+            background: #dbeafe;
+            color: #2563eb;
+            border-color: #2563eb;
+        }
+        .spinner {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-radius: 9999px;
+            border-top: 3px solid #2563eb;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 0.5rem;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .bible-text {
+            font-family: 'Merriweather', serif;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            color: #1f2937;
+        }
+        .audio-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            background: #e0e7ff;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #4338ca;
+            gap: 0.35rem;
+        }
+        .audio-btn:hover {
+            background: #c7d2fe;
+        }
     </style>
 </head>
 <body class="h-full flex flex-col md:flex-row overflow-hidden text-gray-800">
-
-    <!-- Header & Sidebar -->
-    <header class="md:hidden bg-white border-b border-gray-200 flex justify-between items-center p-4 sticky top-0 z-50 flex-shrink-0">
-        <h1 class="text-lg font-bold text-gray-800"><i class="fas fa-book-open mr-2 text-blue-600"></i>Study Companion</h1>
-        <button onclick="toggleMobileMenu()" class="text-gray-600 p-2"><i class="fas fa-bars text-xl"></i></button>
+    <header class="md:hidden bg-white border-b border-gray-200 flex justify-between items-center p-4 sticky top-0 z-50">
+        <h1 class="text-lg font-bold text-gray-800"><i class="fas fa-book-open text-blue-600 mr-2"></i>Study Companion</h1>
+        <button class="text-gray-600 p-2" onclick="toggleMobileMenu()"><i class="fas fa-bars text-xl"></i></button>
     </header>
-    <div id="mobile-overlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden md:hidden"></div>
-    <nav id="sidebar" class="bg-white w-64 md:w-72 fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 sidebar-transition border-r border-gray-200 shadow-xl md:shadow-sm z-40 flex flex-col h-full">
-        <div class="p-6 border-b border-gray-100 flex-shrink-0 bg-gray-50 hidden md:block"><h1 class="text-xl font-bold text-gray-800"><i class="fas fa-book-open mr-2 text-blue-600"></i>Study Companion</h1><p class="text-xs text-gray-500 mt-1">Track & Learn</p></div>
-        <div class="p-4 border-b border-gray-100 flex justify-between items-center md:hidden bg-gray-50"><span class="font-bold text-gray-700">Menu</span><button onclick="toggleMobileMenu()" class="text-gray-500"><i class="fas fa-times"></i></button></div>
-        <div class="flex-1 overflow-y-auto sidebar-scroll">
-            <div class="flex flex-col pb-4">
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-40 hidden z-30" onclick="toggleMobileMenu()"></div>
+    <nav id="sidebar" class="bg-white w-64 md:w-72 fixed md:static inset-y-0 left-0 transform -translate-x-full md:translate-x-0 sidebar-transition border-r border-gray-200 shadow-xl md:shadow-sm z-40 flex flex-col">
+        <div class="p-6 border-b border-gray-100 bg-gray-50 hidden md:block">
+            <h2 class="text-xl font-bold text-gray-800"><i class="fas fa-book-open text-blue-600 mr-2"></i>Study Companion</h2>
+            <p class="text-xs text-gray-500 mt-1">Track • Reflect • Grow</p>
+        </div>
+        <div class="p-4 border-b border-gray-100 flex justify-between items-center md:hidden bg-gray-50">
+            <span class="font-bold text-gray-700">Menu</span>
+            <button class="text-gray-500" onclick="toggleMobileMenu()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+            <div class="flex flex-col pb-6">
                 <div class="nav-section-title">My Journal</div>
-                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-calendar-alt w-6"></i> My Study Dates</button>
-                <button onclick="openEditor()" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center text-blue-600 font-semibold"><i class="fas fa-plus-circle w-6"></i> Log Study Date</button>
-                <button onclick="switchTab('sketchpad')" id="btn-sketchpad" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-pencil-alt w-6"></i> Handwritten Notes</button>
-                
+                <button id="btn-dashboard" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('dashboard')"><i class="fas fa-calendar-alt w-5"></i>My Study Dates</button>
+                <button class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-blue-600 font-semibold text-left" onclick="openEditor()"><i class="fas fa-plus-circle w-5"></i>Log Study Date</button>
+                <button id="btn-sketchpad" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('sketchpad')"><i class="fas fa-pencil-alt w-5"></i>Handwritten Notes</button>
+
                 <div class="nav-section-title">Smart Tools</div>
-                <button onclick="switchTab('bible-browser')" id="btn-bible-browser" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center text-green-700 font-semibold"><i class="fas fa-bible w-6"></i> Full ESV Bible</button>
-                <button onclick="switchTab('yv-browser')" id="btn-yv-browser" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center text-red-700 font-semibold"><i class="fas fa-mobile-alt w-6"></i> YouVersion Bridge</button>
-                <button onclick="switchTab('ai-assistant')" id="btn-ai-assistant" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center text-indigo-600 font-semibold"><i class="fas fa-sparkles w-6"></i> AI Assistant</button>
-                
+                <button id="btn-bible-browser" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-green-700 font-semibold text-left" onclick="switchTab('bible-browser')"><i class="fas fa-bible w-5"></i>Full ESV Bible</button>
+                <button id="btn-yv-browser" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-red-700 font-semibold text-left" onclick="switchTab('yv-browser')"><i class="fas fa-mobile-alt w-5"></i>YouVersion Bridge</button>
+                <button id="btn-ai-assistant" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-indigo-600 font-semibold text-left" onclick="switchTab('ai-assistant')"><i class="fas fa-sparkles w-5"></i>AI Assistant</button>
+
                 <div class="nav-section-title">Reference: Romans</div>
-                <button onclick="switchTab('romans8')" id="btn-romans8" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-shield-alt w-6"></i> Romans 8</button>
-                
+                <button id="btn-romans8" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('romans8')"><i class="fas fa-shield-alt w-5"></i>Romans 8</button>
+
                 <div class="nav-section-title">Reference: Luke</div>
-                <button onclick="switchTab('luke18')" id="btn-luke18" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-crown w-6"></i> Luke 18:18-30</button>
-                <button onclick="switchTab('luke19')" id="btn-luke19" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-user-tie w-6"></i> Luke 19:1-10</button>
-                
+                <button id="btn-luke18" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('luke18')"><i class="fas fa-crown w-5"></i>Luke 18:18-30</button>
+                <button id="btn-luke19" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('luke19')"><i class="fas fa-user-tie w-5"></i>Luke 19:1-10</button>
+
                 <div class="nav-section-title">Reference: Matthew</div>
-                <button onclick="switchTab('matt-intro')" id="btn-matt-intro" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-info-circle w-6"></i> Introduction</button>
-                <button onclick="switchTab('matt6')" id="btn-matt6" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-dove w-6"></i> Matthew 6:25-34</button>
-                <button onclick="switchTab('matt11')" id="btn-matt11" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-link w-6"></i> Matthew 11:28-30</button>
-                
+                <button id="btn-matt-intro" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('matt-intro')"><i class="fas fa-info-circle w-5"></i>Introduction</button>
+                <button id="btn-matt6" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('matt6')"><i class="fas fa-dove w-5"></i>Matthew 6:25-34</button>
+                <button id="btn-matt11" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('matt11')"><i class="fas fa-link w-5"></i>Matthew 11:28-30</button>
+
                 <div class="nav-section-title">Reference: Hebrews</div>
-                <button onclick="switchTab('hebrews')" id="btn-hebrews" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-mountain w-6"></i> Book Overview</button>
-                <button onclick="switchTab('hebrews10')" id="btn-hebrews10" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-project-diagram w-6"></i> Hebrews 10:1-4</button>
-                
+                <button id="btn-hebrews" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('hebrews')"><i class="fas fa-mountain w-5"></i>Book Overview</button>
+                <button id="btn-hebrews10" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('hebrews10')"><i class="fas fa-project-diagram w-5"></i>Hebrews 10:1-4</button>
+
                 <div class="nav-section-title">Resources</div>
-                <button onclick="switchTab('atlas')" id="btn-atlas" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-map w-6"></i> Biblical Atlas</button>
-                <button onclick="switchTab('source')" id="btn-source" class="nav-btn w-full text-left px-6 py-3 hover:bg-gray-50 transition-colors border-l-4 border-transparent flex items-center"><i class="fas fa-code w-6"></i> Source Code</button>
+                <button id="btn-atlas" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('atlas')"><i class="fas fa-map w-5"></i>Biblical Atlas</button>
+                <button id="btn-source" class="nav-btn flex items-center gap-3 px-6 py-3 border-l-4 border-transparent text-left" onclick="switchTab('source')"><i class="fas fa-code w-5"></i>Source Code</button>
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <main class="flex-1 overflow-hidden relative w-full h-full bg-gray-50">
-        <div id="main-scroll-area" class="h-full overflow-y-auto p-4 md:p-8 lg:p-12 pb-24">
-
-            <!-- DASHBOARD -->
-            <div id="dashboard" class="tab-content active">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4"><div><h2 class="text-2xl md:text-3xl font-bold text-gray-800">My Study Dates</h2></div><button onclick="openEditor()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-sm transition flex items-center justify-center"><i class="fas fa-pen mr-2"></i> Log Study Date</button></div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 mb-8"><div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><div class="text-gray-500 text-sm font-bold uppercase">Total Dates</div><div class="text-3xl font-bold text-gray-800 mt-1" id="stat-total">0</div></div><div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><div class="text-gray-500 text-sm font-bold uppercase">Recent Topic</div><div class="text-lg font-bold text-blue-600 mt-1 truncate" id="stat-recent">None</div></div><div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100"><div class="text-gray-500 text-sm font-bold uppercase">Recent Location</div><div class="text-lg font-bold text-gray-800 mt-1 truncate" id="stat-location">-</div></div></div>
+    <main class="flex-1 overflow-hidden relative bg-gray-50">
+        <div id="main-scroll-area" class="h-full overflow-y-auto p-4 md:p-8 lg:p-12 pb-24 space-y-12">
+            <section id="dashboard" class="tab-content active">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">My Study Dates</h2>
+                        <p class="text-sm text-gray-500">Track your sessions and key takeaways.</p>
+                    </div>
+                    <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow-sm flex items-center gap-2" onclick="openEditor()"><i class="fas fa-pen"></i>Log Study Date</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                        <p class="text-xs font-semibold text-gray-500 uppercase">Total Sessions</p>
+                        <p id="stat-total" class="text-3xl font-bold text-gray-800 mt-2">0</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                        <p class="text-xs font-semibold text-gray-500 uppercase">Recent Topic</p>
+                        <p id="stat-recent" class="text-lg font-semibold text-blue-600 mt-2 truncate">None yet</p>
+                    </div>
+                    <div class="bg-white rounded-xl border border-gray-100 p-6 shadow-sm">
+                        <p class="text-xs font-semibold text-gray-500 uppercase">Recent Location</p>
+                        <p id="stat-location" class="text-lg font-semibold text-gray-700 mt-2 truncate">-</p>
+                    </div>
+                </div>
                 <div id="entries-container" class="space-y-4"></div>
-            </div>
+            </section>
 
-            <!-- EDITOR -->
-            <div id="editor" class="tab-content"><div class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden max-w-3xl mx-auto"><div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center"><h3 class="font-bold text-lg text-gray-800" id="editor-title">Log Study Date</h3><button onclick="switchTab('dashboard')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div><div class="p-6 space-y-6"><input type="hidden" id="entry-id"><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div><label class="block text-sm font-bold text-gray-700 mb-2">Study Date</label><input type="date" id="entry-date" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"></div><div><label class="block text-sm font-bold text-gray-700 mb-2">Location</label><input type="text" id="entry-location" placeholder="e.g. Church" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"></div></div><div class="bg-blue-50 p-4 rounded-lg border border-blue-100"><label class="block text-sm font-bold text-blue-900 mb-3 uppercase tracking-wide">Scripture Focus</label><div id="scripture-rows-container" class="space-y-3"></div><button onclick="addScriptureRow()" class="mt-4 text-sm text-blue-700 font-bold hover:text-blue-900 flex items-center"><i class="fas fa-plus-circle mr-2"></i> Add Another Passage</button></div><div><div class="flex justify-between items-end mb-2"><label class="block text-sm font-bold text-gray-700">Study Notes</label><button onclick="generateAutoNotes()" class="text-xs bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200 hover:bg-indigo-100 transition flex items-center"><i class="fas fa-sparkles mr-1"></i> ✨ Auto-Draft Notes</button></div><textarea id="entry-notes" rows="6" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"></textarea><p id="note-gen-status" class="text-xs text-indigo-600 mt-2 hidden"><span class="spinner"></span> Generating notes...</p></div><div class="flex justify-end pt-4"><button onclick="saveEntry()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 shadow-md font-semibold">Save Log</button></div></div></div></div>
+            <section id="editor" class="tab-content">
+                <div class="bg-white rounded-xl border border-gray-200 shadow-lg max-w-3xl mx-auto overflow-hidden">
+                    <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+                        <h3 id="editor-title" class="text-lg font-bold text-gray-800">Log Study Date</h3>
+                        <button class="text-gray-500 hover:text-gray-700" onclick="switchTab('dashboard')"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <input type="hidden" id="entry-id">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <label class="flex flex-col gap-2">
+                                <span class="text-sm font-semibold text-gray-700">Study Date</span>
+                                <input id="entry-date" type="date" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </label>
+                            <label class="flex flex-col gap-2">
+                                <span class="text-sm font-semibold text-gray-700">Location</span>
+                                <input id="entry-location" type="text" placeholder="Church, home, cafe" class="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </label>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-sm font-bold text-blue-900 uppercase">Scripture Focus</span>
+                                <button class="text-sm text-blue-700 font-semibold hover:text-blue-900 flex items-center gap-2" onclick="addScriptureRow()"><i class="fas fa-plus"></i>Passage</button>
+                            </div>
+                            <div id="scripture-rows-container" class="space-y-3"></div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-end mb-2">
+                                <label class="text-sm font-semibold text-gray-700">Study Notes</label>
+                                <button class="text-xs bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200 flex items-center gap-1" onclick="generateAutoNotes()"><i class="fas fa-wand-magic-sparkles"></i>Auto draft</button>
+                            </div>
+                            <textarea id="entry-notes" rows="6" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                            <p id="note-gen-status" class="text-xs text-indigo-600 mt-2 hidden"><span class="spinner"></span>Generating inspiration...</p>
+                        </div>
+                        <div class="flex justify-end gap-3 pt-2">
+                            <button id="delete-entry-btn" class="hidden text-red-600 font-semibold px-4 py-2 rounded-lg border border-red-200 hover:bg-red-50" onclick="deleteEntry()"><i class="fas fa-trash"></i>Delete</button>
+                            <button class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-semibold" onclick="saveEntry()">Save Log</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-            <!-- AI ASSISTANT -->
-            <div id="ai-assistant" class="tab-content max-w-3xl mx-auto"><div class="bg-white rounded-xl shadow-sm border border-indigo-100 overflow-hidden"><div class="bg-indigo-600 p-6"><h2 class="text-2xl font-bold text-white flex items-center"><i class="fas fa-sparkles mr-3 text-yellow-300"></i> AI Study Assistant</h2><p class="text-indigo-100 mt-2 text-sm">Ask any question.</p></div><div class="p-6"><div class="mb-4"><label class="block text-sm font-bold text-gray-700 mb-2">Your Question</label><div class="relative"><textarea id="ai-prompt" rows="3" class="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g., Significance of Jericho?"></textarea><button onclick="askAI()" class="absolute bottom-3 right-3 bg-indigo-600 text-white px-4 py-1.5 rounded-md hover:bg-indigo-700 text-sm font-bold shadow-sm transition">Ask Gemini ✨</button></div></div><div id="ai-loading" class="hidden py-8 text-center text-gray-500"><div class="spinner border-indigo-600"></div> Consulting...</div><div id="ai-response-container" class="hidden"><h3 class="text-sm font-bold text-gray-500 uppercase tracking-wide mb-2">Gemini's Insight</h3><div id="ai-response-text" class="bg-gray-50 p-4 rounded-lg border border-gray-200 text-gray-800 leading-relaxed text-sm whitespace-pre-wrap font-sans"></div></div></div></div></div>
+            <section id="ai-assistant" class="tab-content max-w-3xl mx-auto">
+                <div class="bg-white rounded-xl border border-indigo-100 shadow-md overflow-hidden">
+                    <div class="bg-indigo-600 p-6 text-white">
+                        <h2 class="text-2xl font-bold flex items-center gap-3"><i class="fas fa-sparkles text-yellow-300"></i>AI Study Assistant</h2>
+                        <p class="text-indigo-100 text-sm mt-1">Ask theological, historical, or devotional questions.</p>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <label class="flex flex-col gap-2">
+                            <span class="text-sm font-semibold text-gray-700">Your Question</span>
+                            <textarea id="ai-prompt" rows="3" placeholder="Example: What is the cultural backdrop of Jericho?" class="border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                        </label>
+                        <div class="flex justify-end">
+                            <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md font-semibold" onclick="askAI()">Ask Gemini</button>
+                        </div>
+                        <div id="ai-loading" class="hidden text-gray-500 text-sm"><span class="spinner"></span>Consulting Gemini...</div>
+                        <div id="ai-response-container" class="hidden">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Gemini's Insight</h3>
+                            <div id="ai-response-text" class="bg-gray-50 border border-gray-200 rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-            <!-- ROMANS 8 TAB (Full Content) -->
-            <div id="romans8" class="tab-content max-w-4xl mx-auto"><div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4"><div><h2 class="text-3xl font-bold text-gray-800">Romans 8</h2><span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded">The Great Assurance</span></div><div class="flex gap-2"><button onclick="switchTab('romans8-study')" class="bg-indigo-100 text-indigo-800 px-4 py-2 rounded shadow hover:bg-indigo-200 text-sm font-bold border border-indigo-300"><i class="fas fa-book-reader mr-2"></i> Study Guide</button><button onclick="openEditorWithRef('Romans', 8, '1-39', '2026-01-29')" class="bg-indigo-600 text-white px-4 py-2 rounded shadow hover:bg-indigo-700 text-sm font-bold"><i class="fas fa-pen mr-2"></i> Log</button></div></div><div class="space-y-12"><div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-red-500"><h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">1. The Solution to Sin <span class="ml-2 text-sm font-normal text-gray-500">(v1-11)</span></h3><div class="scripture-text-block text-sm mb-6"><p><span class="verse-num">1</span> There is therefore now no condemnation for those who are in Christ Jesus. <span class="verse-num">2</span> For the law of the Spirit of life has set you free in Christ Jesus from the law of sin and death. <span class="verse-num">3</span> For God has done what the law, weakened by the flesh, could not do. By sending his own Son in the likeness of sinful flesh and for sin, he condemned sin in the flesh, <span class="verse-num">4</span> in order that the righteous requirement of the law might be fulfilled in us, who walk not according to the flesh but according to the Spirit. <span class="verse-num">5</span> For those who live according to the flesh set their minds on the things of the flesh, but those who live according to the Spirit set their minds on the things of the Spirit. <span class="verse-num">6</span> For to set the mind on the flesh is death, but to set the mind on the Spirit is life and peace. <span class="verse-num">7</span> For the mind that is set on the flesh is hostile to God, for it does not submit to God's law; indeed, it cannot. <span class="verse-num">8</span> Those who are in the flesh cannot please God. <span class="verse-num">9</span> You, however, are not in the flesh but in the Spirit, if in fact the Spirit of God dwells in you. Anyone who does not have the Spirit of Christ does not belong to him. <span class="verse-num">10</span> But if Christ is in you, although the body is dead because of sin, the Spirit is life because of righteousness. <span class="verse-num">11</span> If the Spirit of him who raised Jesus from the dead dwells in you, he who raised Christ Jesus from the dead will also give life to your mortal bodies through his Spirit who dwells in you.</p></div><div class="scholar-note mt-0"><h4 class="font-bold text-blue-900 text-xs uppercase mb-1">Key Greek Word: Katakrima</h4><button class="audio-btn" onclick="speakText('Katakrima')"><i class="fas fa-volume-up"></i></button><p class="text-sm text-blue-800 mt-2">Forensic legal term meaning the penalty following a sentence. In Christ, the "penal servitude" is gone.</p></div></div><!-- (Abbreviated to fit in single file) --><div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-yellow-500"><h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">2. Heirs of God <span class="ml-2 text-sm font-normal text-gray-500">(v12-17)</span></h3><div class="scripture-text-block text-sm mb-6"><p><span class="verse-num">12</span> So then, brothers, we are debtors... <span class="verse-num">15</span> For you did not receive the spirit of slavery to fall back into fear, but you have received the Spirit of adoption as sons, by whom we cry, “Abba! Father!”</p></div><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="commentary-gem mt-0"><h3 class="font-bold text-green-800 flex items-center mb-2">Word Study: "Abba"</h3><button class="audio-btn bg-green-100 text-green-800" onclick="speakText('Abba')"><i class="fas fa-volume-up"></i></button><p class="text-green-900 text-sm">Intimate Aramaic for Father.</p></div><div class="scholar-note mt-0"><h4 class="font-bold text-blue-900 text-xs uppercase mb-1">Greek: Huiothesia</h4><button class="audio-btn" onclick="speakText('Hwee-o-thes-ee-ah')"><i class="fas fa-volume-up"></i></button><p class="text-sm text-blue-800">"Placement as a son." Roman legal adoption.</p></div></div></div><div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-orange-500"><h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">3. Future Glory <span class="ml-2 text-sm font-normal text-gray-500">(v18-27)</span></h3><div class="scripture-text-block text-sm mb-6"><p><span class="verse-num">18</span> For I consider that the sufferings... <span class="verse-num">26</span> Likewise the Spirit helps us in our weakness...</p></div></div><div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-green-500"><h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">4. God's Sovereignty <span class="ml-2 text-sm font-normal text-gray-500">(v28-30)</span></h3><div class="scripture-text-block text-sm mb-6"><p><span class="verse-num">28</span> And we know that for those who love God all things work together for good...</p></div><div class="bg-indigo-50 p-4 rounded-lg"><h4 class="font-bold text-indigo-900 mb-2">The Golden Chain</h4><div class="flex flex-wrap items-center text-sm text-indigo-800 gap-2 font-bold"><span>Foreknew <button class="audio-btn bg-indigo-100 text-indigo-700" onclick="speakText('Proginōskō')"><i class="fas a-volume-up"></i></button></span> -> Predestined -> Called -> Justified -> <span class="border-b-2 border-indigo-500">Glorified</span></div></div></div><div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-purple-500"><h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">5. Victory <span class="ml-2 text-sm font-normal text-gray-500">(v31-39)</span></h3><div class="scripture-text-block text-sm mb-6"><p><span class="verse-num">31</span> What then shall we say... <span class="verse-num">37</span> No, in all these things we are more than conquerors...</p></div><div class="scholar-note"><h4 class="font-bold text-blue-900 text-xs uppercase mb-1">Greek: Hypernikōmen</h4><button class="audio-btn" onclick="speakText('Hu-per-ni-ko-men')"><i class="fas fa-volume-up"></i></button><p class="text-sm text-blue-800">"Super-Conquerors". Victory beyond victory.</p></div></div></div></div>
+            <section id="romans8" class="tab-content max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800">Romans 8</h2>
+                        <span class="text-xs bg-indigo-100 text-indigo-800 px-2.5 py-1 rounded-full font-semibold">The Great Assurance</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button class="bg-indigo-100 text-indigo-800 px-4 py-2 rounded shadow border border-indigo-300 text-sm font-semibold flex items-center gap-2" onclick="switchTab('romans8-study')"><i class="fas fa-book-reader"></i>Study Guide</button>
+                        <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow text-sm font-semibold flex items-center gap-2" onclick="openEditorWithRef('Romans', 8, '1-39')"><i class="fas fa-pen"></i>Log Study</button>
+                    </div>
+                </div>
+                <div class="space-y-10">
+                    <article class="bg-white rounded-xl border-l-4 border-red-500 shadow-sm p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">1. The Solution to Sin <span class="text-sm text-gray-500 font-normal">(v1-11)</span></h3>
+                        <div class="scripture-text-block text-sm mb-5">
+                            <p><span class="verse-num">1</span>There is therefore now no condemnation for those who are in Christ Jesus.<br><span class="verse-num">2</span>For the law of the Spirit of life has set you free in Christ Jesus from the law of sin and death.<br><span class="verse-num">3</span>For God has done what the law, weakened by the flesh, could not do...</p>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                            <h4 class="text-xs font-bold text-blue-900 uppercase">Key Greek: Katakrima <button class="audio-btn ml-2" onclick="speakText('Katakrima')"><i class="fas fa-volume-high"></i>Play</button></h4>
+                            <p class="text-sm text-blue-900 mt-2">Legal verdict resulting in penalty. Paul declares there is none remaining for those in Christ.</p>
+                        </div>
+                    </article>
+                    <article class="bg-white rounded-xl border-l-4 border-yellow-500 shadow-sm p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">2. Heirs of God <span class="text-sm text-gray-500 font-normal">(v12-17)</span></h3>
+                        <div class="scripture-text-block text-sm mb-5">
+                            <p><span class="verse-num">15</span>You have received the Spirit of adoption as sons, by whom we cry, Abba! Father!</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-green-50 border border-green-100 rounded-lg p-4">
+                                <h4 class="text-sm font-bold text-green-800 flex items-center gap-2">Word Study: Abba<button class="audio-btn bg-green-100 text-green-800" onclick="speakText('Abba')"><i class="fas fa-volume-high"></i></button></h4>
+                                <p class="text-sm text-green-900 mt-2">Aramaic term of intimacy highlighting the believer's access to God.</p>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                                <h4 class="text-sm font-bold text-blue-900">Greek: Huiothesia<button class="audio-btn ml-2" onclick="speakText('Hwee-oh-theh-see-ah')"><i class="fas fa-volume-high"></i></button></h4>
+                                <p class="text-sm text-blue-900 mt-2">Adoption in Roman legal language signifying permanent sonship.</p>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="bg-white rounded-xl border-l-4 border-orange-500 shadow-sm p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">3. Future Glory <span class="text-sm text-gray-500 font-normal">(v18-27)</span></h3>
+                        <div class="scripture-text-block text-sm">
+                            <p><span class="verse-num">18</span>For I consider that the sufferings of this present time are not worth comparing with the glory that is to be revealed...</p>
+                        </div>
+                    </article>
+                    <article class="bg-white rounded-xl border-l-4 border-green-500 shadow-sm p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">4. God's Sovereignty <span class="text-sm text-gray-500 font-normal">(v28-30)</span></h3>
+                        <div class="scripture-text-block text-sm mb-5">
+                            <p><span class="verse-num">28</span>And we know that for those who love God all things work together for good...</p>
+                        </div>
+                        <div class="bg-indigo-50 border border-indigo-100 rounded-lg p-4">
+                            <h4 class="text-sm font-bold text-indigo-900">The Golden Chain</h4>
+                            <p class="text-sm text-indigo-800">Foreknew → Predestined → Called → Justified → Glorified</p>
+                        </div>
+                    </article>
+                    <article class="bg-white rounded-xl border-l-4 border-purple-500 shadow-sm p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">5. Victory in Christ <span class="text-sm text-gray-500 font-normal">(v31-39)</span></h3>
+                        <div class="scripture-text-block text-sm">
+                            <p><span class="verse-num">37</span>No, in all these things we are more than conquerors through him who loved us.</p>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-100 rounded-lg p-4">
+                            <h4 class="text-xs font-bold text-blue-900 uppercase">Greek: Hypernikomen<button class="audio-btn ml-2" onclick="speakText('Hyper-nee-ko-men')"><i class="fas fa-volume-high"></i></button></h4>
+                            <p class="text-sm text-blue-900 mt-2">Literally "super-conquerors"—victory beyond expectation.</p>
+                        </div>
+                    </article>
+                </div>
+            </section>
 
-            <!-- OTHER TABS (Abbreviated, Logic Preserved) -->
-            <div id="romans8-study" class="tab-content max-w-4xl mx-auto"><div class="flex justify-between items-center mb-6"><h2 class="text-3xl font-bold text-gray-800">Romans 8 Study Guide</h2><button onclick="switchTab('romans8')" class="text-gray-500 hover:text-gray-700 flex items-center"><i class="fas fa-arrow-left mr-2"></i> Back to Text</button></div><div class="handout-sheet"><div class="handout-title">The Cathedral of Faith</div><div class="mb-8"><h3 class="text-xl font-bold text-red-800 mb-2 border-b border-red-200 pb-1">Part 1: The Courtroom (v1-11)</h3><div class="space-y-4"><div class="bg-gray-50 p-4 rounded border-l-4 border-red-300"><strong class="block text-red-900 mb-1">Verses 1-4: The Double Verdict</strong><p class="text-sm text-gray-700"><strong>No Condemnation (v1):</strong> This is the legal status of the believer...</p></div></div></div><div class="mb-8"><h3 class="text-xl font-bold text-yellow-800 mb-2 border-b border-yellow-200 pb-1">Part 2: The Family Room (v12-17)</h3><div class="space-y-4"><div class="bg-gray-50 p-4 rounded border-l-4 border-yellow-300"><strong class="block text-yellow-900 mb-1">Verses 12-13: Mortification</strong><p class="text-sm text-gray-700">"Put to death the deeds of the body."...</p></div></div></div></div></div>
-            <div id="luke18" class="tab-content max-w-4xl mx-auto"><div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4"><div><h2 class="text-3xl font-bold text-gray-800">Luke 18:18-30</h2></div><button onclick="openEditorWithRef('Luke', 18, '18-30')" class="w-full md:w-auto bg-purple-600 text-white px-4 py-2 rounded shadow font-bold"><i class="fas fa-pen mr-2"></i> Log</button></div><div class="scripture-text-block shadow-sm"><p>And a ruler asked him...</p></div></div>
-            <div id="luke19" class="tab-content max-w-4xl mx-auto"><div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4"><div><h2 class="text-3xl font-bold text-gray-800">Luke 19:1-10</h2></div><button onclick="openEditorWithRef('Luke', 19, '1-10', '2026-01-07')" class="w-full md:w-auto bg-red-600 text-white px-4 py-2 rounded shadow font-bold"><i class="fas fa-calendar-check mr-2"></i> Log</button></div><div class="mb-8"><button onclick="switchTab('luke19-handout')" class="w-full bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg font-bold"><span>View Handout</span></button></div><div class="scripture-text-block shadow-sm"><p>He entered Jericho...</p></div></div>
-            <div id="luke19-handout" class="tab-content max-w-4xl mx-auto"><div class="flex justify-between items-center mb-6"><h2 class="text-3xl font-bold text-gray-800">Class Handout</h2><div><button onclick="toggleHandoutEdit()" id="btn-edit-handout" class="text-blue-600 font-bold mr-4"><i class="fas fa-pen mr-1"></i> Edit</button><button onclick="switchTab('luke19')" class="text-gray-500"><i class="fas fa-arrow-left"></i> Back</button></div></div><div class="handout-sheet relative"><div id="handout-view"><div class="handout-title">Study Date: January 7, 2026</div><div id="handout-content-container"></div></div><div id="handout-edit" class="hidden"><div id="handout-editor-rows" class="space-y-6"></div><div class="mt-8 flex justify-between"><button onclick="addHandoutSection()" class="text-blue-600 font-bold hover:bg-blue-50 px-3 py-2 rounded">Add Section</button><button onclick="saveHandout()" class="bg-blue-600 text-white px-6 py-2 rounded shadow font-bold">Save</button></div></div></div></div>
-            <div id="matt-intro" class="tab-content max-w-3xl mx-auto"><!-- Content --></div>
-            <div id="matt6" class="tab-content max-w-4xl mx-auto"><!-- Content --></div>
-            <div id="matt11" class="tab-content max-w-4xl mx-auto"><!-- Content --></div>
-            <div id="hebrews" class="tab-content max-w-4xl mx-auto"><!-- Content --></div>
-            <div id="hebrews10" class="tab-content"><!-- Content --></div>
-            <div id="atlas" class="tab-content max-w-4xl mx-auto"><h2 class="text-3xl font-bold text-gray-800 mb-6">Biblical Atlas</h2><div class="bg-white rounded-lg shadow-sm p-6 mb-6"><!-- Map --></div></div>
-            <div id="source" class="tab-content max-w-4xl mx-auto"><h2 class="text-2xl font-bold text-gray-800 mb-4">Source Code</h2><div class="relative"><button onclick="copyCode()" class="absolute top-2 right-2 bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">Copy</button><textarea id="source-display" class="w-full h-96 p-4 font-mono text-sm bg-gray-800 text-green-400 rounded-lg shadow-inner" readonly></textarea></div></div>
+            <section id="romans8-study" class="tab-content max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Romans 8 Study Guide</h2>
+                    <button class="text-gray-500 hover:text-gray-700 flex items-center gap-2" onclick="switchTab('romans8')"><i class="fas fa-arrow-left"></i>Back to text</button>
+                </div>
+                <div class="handout-sheet">
+                    <div class="handout-title">The Cathedral of Faith</div>
+                    <div class="space-y-8 text-sm leading-relaxed text-gray-700">
+                        <section>
+                            <h3 class="text-xl font-bold text-red-800 mb-2">Part 1: The Courtroom (v1-11)</h3>
+                            <p><strong>No Condemnation (v1):</strong> Legal standing secured in Christ.
+                            <br><strong>New Power (v2):</strong> The Spirit liberates from sin's tyranny.
+                            <br><strong>Incarnation Purpose (v3):</strong> The Son condemned sin in flesh.</p>
+                        </section>
+                        <section>
+                            <h3 class="text-xl font-bold text-yellow-700 mb-2">Part 2: The Family Room (v12-17)</h3>
+                            <p><strong>Mortification (v12-13):</strong> By the Spirit we put to death sin.
+                            <br><strong>Adoption (v14-17):</strong> Spirit-led life reveals sonship.</p>
+                        </section>
+                        <section>
+                            <h3 class="text-xl font-bold text-green-700 mb-2">Part 3: The Waiting Room (v18-27)</h3>
+                            <p>Creation groans, believers groan, Spirit groans—hope sustains.</p>
+                        </section>
+                    </div>
+                </div>
+            </section>
 
+            <section id="luke18" class="tab-content max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800">Luke 18:18-30</h2>
+                    <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded shadow flex items-center gap-2" onclick="openEditorWithRef('Luke', 18, '18-30')"><i class="fas fa-pen"></i>Log Study</button>
+                </div>
+                <div class="scripture-text-block shadow-sm">
+                    <p>The rich ruler approaches Jesus seeking eternal life... Jesus invites him to radical generosity and discipleship.</p>
+                </div>
+            </section>
+
+            <section id="luke19" class="tab-content max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800">Luke 19:1-10</h2>
+                    <button class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded shadow flex items-center gap-2" onclick="openEditorWithRef('Luke', 19, '1-10')"><i class="fas fa-calendar-check"></i>Log Study</button>
+                </div>
+                <button class="w-full bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg font-semibold mb-6" onclick="switchTab('luke19-handout')">View handout</button>
+                <div class="scripture-text-block shadow-sm">
+                    <p>Zacchaeus the tax collector encounters Christ; grace transforms his life and priorities.</p>
+                </div>
+            </section>
+
+            <section id="luke19-handout" class="tab-content max-w-4xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Class Handout</h2>
+                    <div class="flex gap-3">
+                        <button id="btn-edit-handout" class="text-blue-600 font-semibold flex items-center gap-2" onclick="toggleHandoutEdit()"><i class="fas fa-pen"></i>Edit</button>
+                        <button class="text-gray-500 flex items-center gap-2" onclick="switchTab('luke19')"><i class="fas fa-arrow-left"></i>Back</button>
+                    </div>
+                </div>
+                <div class="handout-sheet">
+                    <div id="handout-view">
+                        <div class="handout-title">Study Date: January 7, 2026</div>
+                        <div id="handout-content-container" class="space-y-6"></div>
+                    </div>
+                    <div id="handout-edit" class="hidden space-y-6">
+                        <div id="handout-editor-rows" class="space-y-4"></div>
+                        <div class="flex justify-between items-center pt-4">
+                            <button class="text-blue-600 font-semibold flex items-center gap-2" onclick="addHandoutSection()"><i class="fas fa-plus"></i>Add section</button>
+                            <button class="bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold" onclick="saveHandout()">Save handout</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="matt-intro" class="tab-content max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Gospel of Matthew: Introduction</h2>
+                <p class="text-gray-700 leading-relaxed">The first gospel emphasizes Jesus as the promised Messiah, structuring the narrative around five discourses reminiscent of the Pentateuch.</p>
+            </section>
+
+            <section id="matt6" class="tab-content max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Matthew 6:25-34</h2>
+                <div class="scripture-text-block"><p>Therefore do not be anxious about tomorrow...</p></div>
+            </section>
+
+            <section id="matt11" class="tab-content max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Matthew 11:28-30</h2>
+                <div class="scripture-text-block"><p>Come to me, all who labor and are heavy laden, and I will give you rest...</p></div>
+            </section>
+
+            <section id="hebrews" class="tab-content max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Hebrews Overview</h2>
+                <p class="text-gray-700">A sermon-letter presenting Christ as the better priest, better covenant, and better sacrifice.</p>
+            </section>
+
+            <section id="hebrews10" class="tab-content max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Hebrews 10:1-4</h2>
+                <div class="scripture-text-block"><p>For since the law has but a shadow of the good things to come...</p></div>
+            </section>
+
+            <section id="atlas" class="tab-content max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Biblical Atlas</h2>
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+                    <p class="text-gray-600 text-sm">Embed your favorite atlas widget or static map image here.</p>
+                </div>
+            </section>
+
+            <section id="source" class="tab-content max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Source Code</h2>
+                <div class="relative">
+                    <button class="absolute top-2 right-2 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm" onclick="copyCode()">Copy</button>
+                    <textarea id="source-display" class="w-full h-96 p-4 font-mono text-sm bg-gray-900 text-green-400 rounded-lg" readonly></textarea>
+                </div>
+            </section>
         </div>
 
-        <!-- Full Height Tabs -->
-        <div id="bible-browser" class="tab-content w-full h-full flex-col p-4 md:p-6" style="display: none;"><div class="flex flex-col md:flex-row justify-between items-center mb-4 flex-shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-sm z-10"><div class="flex items-center gap-2 w-full md:w-auto mb-3 md:mb-0"><select id="bible-book-select" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-green-500 outline-none flex-grow" onchange="loadBibleChapter(this.value, 1)"></select><select id="bible-chapter-select" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-green-500 outline-none w-20" onchange="loadBibleChapter(document.getElementById('bible-book-select').value, this.value)"></select></div><div class="flex items-center gap-2 w-full md:w-auto justify-between"><button onclick="changeChapter(-1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm font-bold"><i class="fas fa-chevron-left"></i></button><span class="text-xs text-gray-400 font-mono hidden md:inline">ESV Text</span><button onclick="changeChapter(1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm font-bold"><i class="fas fa-chevron-right"></i></button></div></div><div id="bible-content-area" class="flex-grow bg-white rounded-xl border border-gray-200 shadow-sm p-6 md:p-10 overflow-y-auto"><div id="bible-loading" class="text-center py-20 text-gray-400 hidden"><div class="spinner border-green-600"></div> Loading ESV Scripture...</div><div id="bible-text-display" class="bible-text esv-text"><div class="text-center py-20 text-gray-400"><i class="fas fa-book-bible text-4xl mb-4 opacity-50"></i><p>Select a book to begin reading.</p></div></div><div id="esv-copyright" class="mt-8 pt-8 border-t border-gray-100 text-center text-xs text-gray-400 hidden">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), copyright © 2001 by Crossway.</div></div></div>
-        
-        <!-- YV BROWSER TAB (BRIDGE MODE) -->
-        <div id="yv-browser" class="tab-content w-full h-full flex-col p-4 md:p-6" style="display: none;">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-4 flex-shrink-0 bg-white p-4 rounded-xl border border-gray-200 shadow-sm z-10">
-                <div class="flex items-center gap-2 w-full md:w-auto mb-3 md:mb-0">
-                    <select id="yv-version-select" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-red-500 outline-none w-32" onchange="loadYvChapter()">
-                        <!-- YV IDs: NIV=111, KJV=1, ESV=59, NLT=116 -->
-                        <option value="111">NIV</option><option value="1">KJV</option><option value="59">ESV</option><option value="116">NLT</option><option value="114">NKJV</option>
+        <section id="bible-browser" class="tab-content absolute inset-0 bg-gray-50 p-4 md:p-6">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <select id="bible-book-select" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-green-500" onchange="loadBibleChapter(this.value, 1)"></select>
+                    <select id="bible-chapter-select" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-green-500" onchange="loadBibleChapter(document.getElementById('bible-book-select').value, this.value)"></select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm font-semibold" onclick="changeChapter(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <span class="text-xs text-gray-500 font-mono hidden md:inline">ESV API</span>
+                    <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm font-semibold" onclick="changeChapter(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div id="bible-content-area" class="mt-4 bg-white rounded-xl border border-gray-200 shadow-sm h-[calc(100%-112px)] md:h-[calc(100%-120px)] overflow-y-auto p-6 md:p-10">
+                <div id="bible-loading" class="hidden text-center text-gray-400 py-10"><span class="spinner border-green-600"></span>Loading ESV scripture...</div>
+                <div id="bible-text-display" class="bible-text"><p class="text-center text-gray-400 py-16"><i class="fas fa-book-bible text-4xl mb-4 opacity-40"></i><br>Select a book to begin.</p></div>
+                <div id="esvopyright" class="hidden text-xs text-gray-400 text-center border-t border-gray-100 mt-10 pt-6">Scripture quotations are from the ESV Bible (The Holy Bible, English Standard Version), copyright © 2001 by Crossway.</div>
+            </div>
+        </section>
+
+        <section id="yv-browser" class="tab-content absolute inset-0 bg-gray-50 p-4 md:p-6">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex flex-wrap gap-2 w-full md:w-auto">
+                    <select id="yv-version-select" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-red-500" onchange="loadYvChapter()">
+                        <option value="111">NIV</option>
+                        <option value="1">KJV</option>
+                        <option value="59" selected>ESV</option>
+                        <option value="116">NLT</option>
+                        <option value="114">NKJV</option>
                     </select>
-                    <select id="yv-book-select" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-red-500 outline-none flex-grow" onchange="updateYvChapters()"></select>
-                    <select id="yv-chapter-select" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-red-500 outline-none w-20" onchange="loadYvChapter()"></select>
+                    <select id="yv-book-select" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-red-500" onchange="loadYvChapter()"></select>
+                    <select id="yv-chapter-select" class="border border-gray-300 rounded px-3 py-2 text-sm focus:ring-2 focus:ring-red-500" onchange="loadYvChapter()"></select>
                 </div>
-                <div class="flex items-center gap-2 w-full md:w-auto justify-between">
-                    <button onclick="changeYvChapter(-1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm font-bold"><i class="fas fa-chevron-left"></i></button>
-                    <span class="text-xs text-gray-400 font-mono hidden md:inline">YV Bridge</span>
-                    <button onclick="changeYvChapter(1)" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm font-bold"><i class="fas fa-chevron-right"></i></button>
-                </div>
-            </div>
-            <div id="yv-content-area" class="flex-grow bg-white rounded-xl border border-gray-200 shadow-sm p-6 md:p-10 overflow-y-auto relative">
-                <!-- Fallback Preview Logic (Using Cloudflare Worker if present, else empty with button) -->
-                <div id="yv-loading" class="text-center py-20 text-gray-400 hidden"><div class="spinner border-red-600"></div> Syncing...</div>
-                
-                <div id="yv-text-display" class="bible-text yv-content">
-                    <div class="text-center py-10 text-gray-400"><p class="italic text-sm">Preview text unavailable without Cloudflare worker.</p></div>
-                </div>
-
-                <!-- BRIDGE BUTTON -->
-                <div class="absolute bottom-6 left-0 right-0 flex justify-center z-20">
-                     <a id="yv-deep-link" href="#" target="_blank" class="bg-red-600 text-white px-8 py-4 rounded-full font-bold shadow-xl hover:bg-red-700 transition flex items-center transform hover:scale-105 border-4 border-white">
-                        Open Chapter in YouVersion App &rarr;
-                    </a>
+                <div class="flex gap-2">
+                    <button class="bg-red-100 text-red-700 px-4 py-2 rounded text-sm font-semibold" onclick="openInYouVersion()"><i class="fas fa-external-link"></i>Open in app</button>
+                    <button class="bg-gray-100 text-gray-700 px-4 py-2 rounded text-sm font-semibold" onclick="copyYvLink()"><i class="fas fa-link"></i>Copy link</button>
                 </div>
             </div>
-        </div>
+            <div class="mt-4 bg-white rounded-xl border border-gray-200 shadow-sm h-[calc(100%-112px)] md:h-[calc(100%-120px)] overflow-y-auto p-6">
+                <div id="yv-loading" class="hidden text-center text-gray-400 py-10"><span class="spinner border-red-600"></span>Fetching passage...</div>
+                <div id="yv-content" class="yv-content text-sm leading-relaxed text-gray-700">
+                    <p class="text-center text-gray-400 py-16">Choose a passage to preview the YouVersion bridge content.</p>
+                </div>
+            </div>
+        </section>
 
-        <div id="sketchpad" class="tab-content w-full h-full flex-col p-4 md:p-6" style="display: none;"><div class="flex flex-col md:flex-row justify-between items-center mb-4 flex-shrink-0"><h2 class="text-2xl font-bold text-gray-800 mb-2 md:mb-0"><i class="fas fa-pencil-alt mr-2 text-blue-600"></i>Handwritten Notes</h2><div class="flex gap-2"><button onclick="clearCanvas()" class="text-red-500 text-sm px-3 py-1 rounded border border-red-200 hover:bg-red-50">Clear</button><button onclick="downloadSketch()" class="bg-blue-600 text-white text-sm px-3 py-1 rounded hover:bg-blue-700">Save</button></div></div><div class="bg-white p-2 rounded-t-xl border border-gray-200 border-b-0 flex gap-2 overflow-x-auto flex-shrink-0"><button onclick="setTool('pen')" id="tool-pen" class="tool-btn active p-2 rounded hover:bg-gray-100"><i class="fas fa-pen"></i></button><button onclick="setTool('eraser')" id="tool-eraser" class="tool-btn p-2 rounded hover:bg-gray-100"><i class="fas fa-eraser"></i></button><div class="w-px h-8 bg-gray-300 mx-1"></div><button onclick="setColor('black')" class="w-8 h-8 rounded-full bg-black border-2 hover:scale-110"></button><button onclick="setColor('#2563eb')" class="w-8 h-8 rounded-full bg-blue-600 border-2 hover:scale-110"></button><button onclick="setColor('#dc2626')" class="w-8 h-8 rounded-full bg-red-600 border-2 hover:scale-110"></button><button onclick="setColor('highlighter')" class="w-8 h-8 rounded-full bg-yellow-300 opacity-50 border-2 hover:scale-110"></button></div><div id="sketchpad-container"><canvas id="sketch-canvas" class="w-full h-full block"></canvas></div></div>
-
+        <section id="sketchpad" class="tab-content absolute inset-0 bg-gray-50 p-4 md:p-6">
+            <div class="bg-white rounded-xl border border-gray-200 shadow-sm h-full flex flex-col">
+                <div class="p-4 border-b border-gray-100 flex flex-wrap gap-3 items-center justify-between">
+                    <div class="flex flex-wrap gap-2 items-center">
+                        <button id="pen-tool" class="tool-btn border border-gray-300 px-3 py-1 rounded" onclick="setTool('pen')">Pen</button>
+                        <button id="eraser-tool" class="tool-btn border border-gray-300 px-3 py-1 rounded" onclick="setTool('eraser')">Eraser</button>
+                        <input id="sketchpad-color" type="color" value="#1f2937" class="border border-gray-300 rounded">
+                        <input id="sketchpad-size" type="range" min="2" max="20" value="4">
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="border border-gray-300 px-3 py-1 rounded" onclick="clearSketchpad()"><i class="fas fa-trash"></i>Clear</button>
+                        <button class="border border-gray-300 px-3 py-1 rounded" onclick="downloadSketchpad()"><i class="fas fa-download"></i>Download</button>
+                    </div>
+                </div>
+                <div id="sketchpad-container" class="m-4 flex-1">
+                    <canvas id="sketchpad-canvas" class="w-full h-full"></canvas>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- App Logic -->
     <script>
-        // CONFIG
-        const CLOUDFLARE_WORKER_URL = ""; // Paste your worker URL here if you set it up
-        const STORE_KEY = 'bible_study_logs_v3';
-        const HANDOUT_KEY = 'bible_study_handouts_v1';
-        let logs = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
-        let currentHandoutData = JSON.parse(localStorage.getItem(HANDOUT_KEY) || JSON.stringify([{ id: '1', title: 'How does God see us?', content: '<p class="text-gray-800 italic">"For God was in Christ..." - 2 Cor 5:19 (NLT)</p>' }, { id: '2', title: 'Scripture References', content: '<ul class="list-disc pl-5 text-sm"><li>Leviticus 6:1-5</li><li>Exodus 22:1</li><li>Ezekiel 34:11-16</li></ul>' }, { id: '3', title: 'Key Words', content: 'Architelōnēs, Sykomorea, Dei, Sōtēria' }]));
-        let hebrewsInitialized = false;
-        
-        const esvApiKey = "Token 55a8ae1399ec3d9b76047f90f869253a0370a82e"; 
-        const geminiApiKey = ""; 
-        const bibleBooks = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"];
+        const STORAGE_KEY = 'bible-study-entries';
+        const HANDOUT_KEY = 'bible-study-handout';
+        let activeTab = 'dashboard';
+        let entries = [];
+        let drawing = false;
+        let currentTool = 'pen';
+        let ctx = null;
+        let lastPos = null;
 
-        // --- SKETCHPAD PRO LOGIC ---
-        const canvas = document.getElementById('sketch-canvas');
-        const ctx = canvas.getContext('2d');
-        let isDrawing = false, points = [], currentTool = 'pen', currentColor = 'black', currentLineWidth = 2;
-        function initSketchpad() {
-            const container = document.getElementById('sketchpad-container');
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = container.offsetWidth * dpr; canvas.height = container.offsetHeight * dpr; ctx.scale(dpr, dpr);
-            const saved = localStorage.getItem('sketchpad_data'); if (saved) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, canvas.width/dpr, canvas.height/dpr); img.src = saved; }
-            canvas.addEventListener('pointerdown', startDrawing); canvas.addEventListener('pointermove', draw); canvas.addEventListener('pointerup', stopDrawing); canvas.addEventListener('pointerout', stopDrawing);
-        }
-        function getCoords(e) { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top, pressure: e.pressure }; }
-        function startDrawing(e) { isDrawing = true; points = [getCoords(e)]; ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); }
-        function draw(e) { if (!isDrawing) return; e.preventDefault(); const c = getCoords(e); points.push(c); if (points.length < 2) return; const p1 = points[points.length-2], p2 = points[points.length-1]; ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; if (currentTool === 'eraser') { ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 20; ctx.stroke(); } else { ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = currentColor; ctx.lineWidth = currentLineWidth * (c.pressure || 0.5) * 2.5; if (currentColor === 'highlighter') { ctx.strokeStyle = 'rgba(253, 224, 71, 0.1)'; ctx.lineWidth = 20; } ctx.stroke(); } }
-        function stopDrawing() { if (isDrawing) { isDrawing = false; localStorage.setItem('sketchpad_data', canvas.toDataURL()); } }
-        function setTool(tool) { currentTool = tool; document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active')); document.getElementById('tool-'+tool).classList.add('active'); }
-        function setColor(color) { currentTool = 'pen'; currentColor = color; document.getElementById('tool-pen').click(); }
-        function clearCanvas() { if(confirm("Clear notes?")) { ctx.clearRect(0, 0, canvas.width, canvas.height); localStorage.removeItem('sketchpad_data'); } }
-        function downloadSketch() { const link = document.createElement('a'); link.download = 'notes.png'; link.href = canvas.toDataURL(); link.click(); }
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEntries();
+            renderEntries();
+            populateBibleBooks();
+            populateYvBooks();
+            initSketchpad();
+            loadHandout();
+            loadSourceCode();
+            setActiveNavButton('btn-dashboard');
+        });
 
-        // --- YV BROWSER LOGIC ---
-        let yvBook = "MAT", yvChapter = 1;
-        function initYvBrowser() {
-            // Mapping for YV IDs (3 char codes)
-            const sel = document.getElementById('yv-book-select');
-            const fullYvMap = bibleBooks.map(b => { let id = b.substring(0,3).toUpperCase(); if(b==="Judges") id="JDG"; if(b==="Philemon") id="PHM"; return {id, name: b}; });
-            sel.innerHTML = fullYvMap.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-            sel.value = "MAT";
-            updateYvChapters();
-            loadYvChapter();
-        }
-        function updateYvChapters() {
-            yvBook = document.getElementById('yv-book-select').value;
-            document.getElementById('yv-chapter-select').innerHTML = Array.from({length: 150}, (_, i) => `<option value="${i+1}" ${i+1 == yvChapter ? 'selected' : ''}>${i+1}</option>`).join('');
-        }
-        async function loadYvChapter() {
-            const versionId = document.getElementById('yv-version-select').value;
-            yvBook = document.getElementById('yv-book-select').value;
-            yvChapter = parseInt(document.getElementById('yv-chapter-select').value);
-            
-            // 1. Update Deep Link (The Bridge)
-            const deepLink = `https://www.bible.com/bible/${versionId}/${yvBook}.${yvChapter}`;
-            document.getElementById('yv-deep-link').href = deepLink;
-
-            // 2. Try Fetch if Worker URL is set
-            if(CLOUDFLARE_WORKER_URL) {
-                document.getElementById('yv-loading').classList.remove('hidden');
-                document.getElementById('yv-text-display').classList.add('hidden');
-                try {
-                    const res = await fetch(`${CLOUDFLARE_WORKER_URL}/bibles/${versionId}/passages/${yvBook}.${yvChapter}?format=html`);
-                    if(!res.ok) throw new Error("API Error");
-                    const data = await res.json();
-                    document.getElementById('yv-text-display').innerHTML = `<h3 class="text-3xl font-serif text-center font-bold text-gray-800 mb-6">${data.reference}</h3><div class="prose max-w-none text-gray-700 yv-content">${data.content}</div>`;
-                    document.getElementById('yv-text-display').classList.remove('hidden');
-                } catch(e) { console.log("Worker fetch failed"); }
-                document.getElementById('yv-loading').classList.add('hidden');
+        function toggleMobileMenu(forceClose = false) {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            const isOpen = sidebar.classList.contains('translate-x-0');
+            if (forceClose || isOpen) {
+                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.remove('translate-x-0');
+                overlay.classList.add('hidden');
+            } else {
+                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.add('translate-x-0');
+                overlay.classList.remove('hidden');
             }
         }
-        function changeYvChapter(d) { yvChapter += d; if(yvChapter<1) yvChapter=1; document.getElementById('yv-chapter-select').value = yvChapter; loadYvChapter(); }
 
-        // --- ESV BIBLE BROWSER LOGIC ---
-        let currentBibleBook = 'John', currentBibleChapter = 3;
-        function initBibleBrowser() { const sel = document.getElementById('bible-book-select'); sel.innerHTML = bibleBooks.map(b => `<option value="${b}">${b}</option>`).join(''); sel.value = "John"; loadBibleChapter('John', 3); }
-        async function loadBibleChapter(book, chapter) {
-            currentBibleBook = book; currentBibleChapter = parseInt(chapter);
-            document.getElementById('bible-book-select').value = book;
-            document.getElementById('bible-chapter-select').innerHTML = Array.from({length: 150}, (_, i) => `<option value="${i+1}" ${i+1 == chapter ? 'selected' : ''}>${i+1}</option>`).join('');
-            document.getElementById('bible-loading').classList.remove('hidden'); document.getElementById('bible-text-display').classList.add('hidden'); document.getElementById('esv-copyright').classList.add('hidden');
-            try {
-                const res = await fetch(`https://api.esv.org/v3/passage/text/?q=${book}+${chapter}&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true&include-footnotes=false&include-headings=true`, { headers: { 'Authorization': esvApiKey } });
-                const data = await res.json();
-                document.getElementById('bible-text-display').innerHTML = `<h3 class="text-3xl font-serif text-center font-bold text-gray-800 mb-6">${data.query}</h3>` + data.passages.map(p => `<div class="mb-4">${p}</div>`).join('');
-                document.getElementById('esv-copyright').classList.remove('hidden');
-            } catch (e) { document.getElementById('bible-text-display').innerHTML = '<p class="text-red-500">Error loading.</p>'; }
-            document.getElementById('bible-loading').classList.add('hidden'); document.getElementById('bible-text-display').classList.remove('hidden');
-        }
-        function changeChapter(d) { let n = currentBibleChapter + d; if(n < 1) n = 1; loadBibleChapter(currentBibleBook, n); }
-
-        // --- GENERAL LOGIC ---
-        function init() { 
-            renderDashboard(); renderHandoutView(); initSketchpad(); 
-            initBibleBrowser(); // ESV
-            initYvBrowser();    // YouVersion Bridge
-            populateStudyTabs();
-        }
-        function toggleMobileMenu() { const s=document.getElementById('sidebar'), o=document.getElementById('mobile-overlay'); s.classList.toggle('-translate-x-full'); o.classList.toggle('hidden'); }
-        function switchTab(id) { 
-            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            const tab = document.getElementById(id); if(tab) tab.style.display = (id === 'sketchpad' || id === 'bible-browser' || id === 'yv-browser') ? 'flex' : 'block';
-            const btn = document.getElementById('btn-'+id); if(btn) btn.classList.add('active');
-            const scroll = document.getElementById('main-scroll-area'); if(scroll) scroll.style.display = (id === 'sketchpad' || id === 'bible-browser' || id === 'yv-browser') ? 'none' : 'block';
-            if(window.innerWidth < 768) toggleMobileMenu();
-            if(id === 'sketchpad') setTimeout(initSketchpad, 50);
+        function switchTab(tabId) {
+            if (activeTab === tabId) return;
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            const newTab = document.getElementById(tabId);
+            if (!newTab) return;
+            newTab.classList.add('active');
+            activeTab = tabId;
+            toggleMobileMenu(true);
+            const btn = document.getElementById(`btn-${tabId}`);
+            if (btn) setActiveNavButton(btn.id);
+            if (tabId === 'source') loadSourceCode();
         }
 
-        // --- CONTENT POPULATION (Abbreviated to fit single file) ---
-        function populateStudyTabs() {
-            document.getElementById('romans8').innerHTML = `<div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4"><div><h2 class="text-3xl font-bold text-gray-800">Romans 8</h2><span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-2.5 py-0.5 rounded">The Great Assurance</span></div><div class="flex gap-2"><button onclick="switchTab('romans8-study')" class="bg-indigo-100 text-indigo-800 px-4 py-2 rounded shadow hover:bg-indigo-200 text-sm font-bold border border-indigo-300"><i class="fas fa-book-reader mr-2"></i> Study Guide</button><button onclick="openEditorWithRef('Romans', 8, '1-39', '2026-01-29')" class="bg-indigo-600 text-white px-4 py-2 rounded shadow hover:bg-indigo-700 text-sm font-bold"><i class="fas fa-pen mr-2"></i> Log</button></div></div><div class="space-y-12"><div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-red-500"><h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">1. The Solution to Sin <span class="ml-2 text-sm font-normal text-gray-500">(v1-11)</span></h3><div class="scripture-text-block text-sm mb-6"><p><span class="verse-num">1</span> There is therefore now no condemnation for those who are in Christ Jesus... (ESV Text)</p></div><div class="scholar-note mt-0"><h4 class="font-bold text-blue-900 text-xs uppercase mb-1">Key Greek Word: Katakrima</h4><button class="audio-btn" onclick="speakText('Katakrima')"><i class="fas fa-volume-up"></i></button><p class="text-sm text-blue-800 mt-2">Forensic legal term meaning the penalty following a sentence. In Christ, the "penal servitude" is gone.</p></div></div><!-- Sections 2-5 preserved in previous code --></div>`;
-            document.getElementById('romans8-study').innerHTML = `<div class="flex justify-between items-center mb-6"><h2 class="text-3xl font-bold text-gray-800">Romans 8 Study Guide</h2><button onclick="switchTab('romans8')" class="text-gray-500 hover:text-gray-700 flex items-center"><i class="fas fa-arrow-left mr-2"></i> Back to Text</button></div><div class="handout-sheet"><div class="handout-title">The Cathedral of Faith</div><div class="mb-8"><h3 class="text-xl font-bold text-red-800 mb-2 border-b border-red-200 pb-1">Part 1: The Courtroom (v1-11)</h3><div class="space-y-4"><div class="bg-gray-50 p-4 rounded border-l-4 border-red-300"><strong class="block text-red-900 mb-1">Verses 1-4: The Double Verdict</strong><p class="text-sm text-gray-700"><strong>No Condemnation (v1):</strong> This is the legal status...</p></div></div></div></div>`;
-            document.getElementById('atlas').innerHTML = `<h2 class="text-3xl font-bold text-gray-800 mb-6">Biblical Atlas</h2><div class="bg-white rounded-lg shadow-sm p-6 mb-6"><div class="w-full overflow-hidden bg-blue-50 rounded-lg border border-blue-100 p-4 flex justify-center"><svg width="350" height="500" viewBox="0 0 350 500"><path d="M0,0 L350,0 L350,500 L0,500 Z" fill="#fdfbf7" /><path d="M0,0 L50,0 Q60,100 40,200 Q20,300 10,500 L0,500 Z" fill="#e0f2fe" stroke="#93c5fd" stroke-width="2"/><circle cx="225" cy="335" r="5" fill="#dc2626"/><text x="235" y="335" font-family="sans-serif" font-size="12">JERICHO</text><circle cx="190" cy="350" r="5" fill="#1f2937"/><text x="120" y="355" font-family="sans-serif" font-size="12">JERUSALEM</text></svg></div></div>`;
-            document.getElementById('luke18').innerHTML = '<div>Luke 18 Content</div>'; document.getElementById('luke19').innerHTML = '<div>Luke 19 Content</div>'; document.getElementById('matt6').innerHTML = '<div>Matt 6 Content</div>';
+        function setActiveNavButton(id) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.getElementById(id);
+            if (target) target.classList.add('active');
         }
 
-        // --- GEMINI TTS ---
-        async function speakText(text) {
-            if(!geminiApiKey) { const u = new SpeechSynthesisUtterance(text); speechSynthesis.speak(u); return; }
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${geminiApiKey}`, {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ contents: [{ parts: [{ text: "Say: " + text }] }], generationConfig: { responseModalities: ["AUDIO"] }, speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Fenrir" } } } })
+        function openEditor(entryId = null) {
+            switchTab('editor');
+            clearEditor();
+            if (entryId) {
+                const entry = entries.find(e => e.id === entryId);
+                if (!entry) return;
+                document.getElementById('entry-id').value = entry.id;
+                document.getElementById('entry-date').value = entry.date;
+                document.getElementById('entry-location').value = entry.location;
+                document.getElementById('entry-notes').value = entry.notes;
+                entry.passages.forEach(p => addScriptureRow(p));
+                if (!entry.passages.length) addScriptureRow();
+                document.getElementById('editor-title').innerText = 'Edit Study Date';
+                document.getElementById('delete-entry-btn').classList.remove('hidden');
+            } else {
+                addScriptureRow();
+                document.getElementById('delete-entry-btn').classList.add('hidden');
+            }
+        }
+
+        function openEditorWithRef(book, chapter, verses) {
+            openEditor();
+            const dateField = document.getElementById('entry-date');
+            if (!dateField.value) dateField.valueAsDate = new Date();
+            const container = document.getElementById('scripture-rows-container');
+            container.innerHTML = '';
+            addScriptureRow({
+                book,
+                reference: chapter ? `${chapter}:${verses}` : verses || ''
             });
-            const data = await res.json();
-            const audioData = data.candidates[0].content.parts[0].inlineData.data;
-            const u = new SpeechSynthesisUtterance(text); speechSynthesis.speak(u); 
         }
-        async function fetchGeminiResponse(p) { return "AI Disabled."; }
-        async function askAI() { /* ... */ }
-        async function generateAutoNotes() { /* ... */ }
 
-        // --- HANDOUT & EDITOR (Preserved) ---
-        function renderHandoutView() { document.getElementById('handout-content-container').innerHTML = currentHandoutData.map(s => `<div class="mb-8"><h3 class="text-xl font-bold mb-4 border-b border-gray-200 pb-2">${s.title}</h3><div class="text-gray-700">${s.content}</div></div>`).join(''); }
-        function toggleHandoutEdit() { const v=document.getElementById('handout-view'), e=document.getElementById('handout-edit'); if(v.classList.contains('hidden')){v.classList.remove('hidden');e.classList.add('hidden');renderHandoutView();}else{v.classList.add('hidden');e.classList.remove('hidden');renderHandoutEditor();} }
-        function renderHandoutEditor() { document.getElementById('handout-editor-rows').innerHTML = currentHandoutData.map((s, i) => `<div class="bg-white p-4 border border-gray-200 rounded shadow-sm relative group"><button onclick="deleteHandoutSection(${i})" class="absolute top-2 right-2 text-red-400"><i class="fas fa-trash"></i></button><input type="text" class="w-full border-b font-bold mb-2" value="${s.title}" onchange="updateHandoutData(${i}, 'title', this.value)"><textarea class="w-full border p-2 h-24 text-sm" onchange="updateHandoutData(${i}, 'content', this.value)">${s.content}</textarea></div>`).join(''); }
-        function updateHandoutData(i, f, v) { currentHandoutData[i][f] = v; }
-        function addHandoutSection() { currentHandoutData.push({ id: Date.now(), title: 'New', content: '' }); renderHandoutEditor(); }
-        function saveHandout() { localStorage.setItem(HANDOUT_KEY, JSON.stringify(currentHandoutData)); toggleHandoutEdit(); }
-        function deleteHandoutSection(i) { currentHandoutData.splice(i, 1); renderHandoutEditor(); }
-        function openEditor(id=null) { switchTab('editor'); document.getElementById('editor-title').textContent = id ? "Edit Log" : "Log Study Date"; if(!id) { document.getElementById('entry-date').value = new Date().toISOString().split('T')[0]; document.getElementById('entry-location').value = ''; document.getElementById('entry-notes').value = ''; document.getElementById('scripture-rows-container').innerHTML = ''; addScriptureRow(); } else { const entry = logs.find(l => l.id === id); document.getElementById('entry-id').value = entry.id; document.getElementById('entry-date').value = entry.date; document.getElementById('entry-location').value = entry.location; document.getElementById('entry-notes').value = entry.notes; document.getElementById('scripture-rows-container').innerHTML = ''; if(entry.scriptures) entry.scriptures.forEach(s => addScriptureRow(s.book, s.chapter, s.verses)); else addScriptureRow(entry.book, entry.chapter, entry.verses); } } 
-        function openEditorWithRef(b,c,v,d) { openEditor(); document.getElementById('entry-date').value = d||new Date().toISOString().split('T')[0]; document.getElementById('scripture-rows-container').innerHTML = ''; addScriptureRow(b,c,v); }
-        function addScriptureRow(b='',c='',v='') { document.getElementById('scripture-rows-container').insertAdjacentHTML('beforeend', `<div class="grid grid-cols-12 gap-2 mb-2 scripture-row items-center bg-white p-2 rounded border border-blue-100" id="row-${Date.now()}"><div class="col-span-5"><select class="entry-book w-full border border-gray-200 rounded px-2 py-1 text-sm">${bibleBooks.map(bk=>`<option value="${bk}" ${bk===b?'selected':''}>${bk}</option>`).join('')}</select></div><div class="col-span-3"><input type="number" class="entry-chapter w-full border border-gray-200 rounded px-2 py-1 text-sm" value="${c}"></div><div class="col-span-3"><input type="text" class="entry-verses w-full border border-gray-200 rounded px-2 py-1 text-sm" value="${v}"></div><div class="col-span-1"><button onclick="this.closest('.scripture-row').remove()" class="text-red-400"><i class="fas fa-times"></i></button></div></div>`); }
-        function removeScriptureRow(id) { document.getElementById(id).remove(); }
-        function saveEntry() { const id = document.getElementById('entry-id').value; const date = document.getElementById('entry-date').value; if(!date) return alert("Date required"); const entry = { id: id ? parseInt(id) : Date.now(), date, location: document.getElementById('entry-location').value, notes: document.getElementById('entry-notes').value, scriptures: [] }; document.querySelectorAll('.scripture-row').forEach(row => { const b = row.querySelector('.entry-book').value; if(b) entry.scriptures.push({ book: b, chapter: row.querySelector('.entry-chapter').value, verses: row.querySelector('.entry-verses').value }); }); if(id) logs[logs.findIndex(l => l.id == id)] = entry; else logs.unshift(entry); localStorage.setItem(STORE_KEY, JSON.stringify(logs)); switchTab('dashboard'); renderDashboard(); }
-        function deleteEntry(id) { if(confirm('Delete?')) { logs = logs.filter(l => l.id !== id); localStorage.setItem(STORE_KEY, JSON.stringify(logs)); renderDashboard(); } }
-        function renderDashboard() { document.getElementById('entries-container').innerHTML = logs.length ? logs.map(l => { let tags = (l.scriptures || [{book: l.book, chapter: l.chapter}]).map(s => `<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mr-2">${s.book} ${s.chapter}:${s.verses||''}</span>`).join(''); return `<div class="bg-white p-5 rounded-lg border border-gray-200 shadow-sm mb-4"><div class="flex justify-between mb-2"><div><div class="flex flex-wrap mb-1">${tags}</div><h4 class="font-bold">${new Date(l.date).toLocaleDateString()}</h4></div><div><button onclick="openEditor(${l.id})" class="text-gray-400 hover:text-blue-600 mr-2"><i class="fas fa-edit"></i></button><button onclick="deleteEntry(${l.id})" class="text-gray-400 hover:text-red-600"><i class="fas fa-trash-alt"></i></button></div></div><div class="text-sm text-gray-600 whitespace-pre-wrap">${l.notes}</div>${getMaterialLink(l.scriptures || [{book: l.book, chapter: l.chapter}])}</div>` }).join('') : '<div class="text-center py-10 text-gray-400">No logs.</div>'; }
-        
-        function getMaterialLink(scriptureArray) { for(let s of scriptureArray) { if(s.book==='Romans'&&s.chapter==8) return createLink('romans8','Romans 8'); if(s.book==='Luke'&&s.chapter==18) return createLink('luke18','Luke 18'); if(s.book==='Luke'&&s.chapter==19) return createLink('luke19','Luke 19'); if(s.book==='Matthew') return createLink('matt-intro','Matthew'); if(s.book==='Hebrews') return createLink('hebrews','Hebrews'); } return ''; }
-        function createLink(tab, name) { return `<div class="mt-3 text-right"><button onclick="switchTab('${tab}')" class="text-xs text-blue-600 font-bold hover:underline">View Study: ${name} &rarr;</button></div>`; }
-        function initHebrewsModule() { /* ... */ }
-        function copyCode() { document.getElementById("source-display").select(); document.execCommand("copy"); alert("Copied!"); }
+        function clearEditor() {
+            document.getElementById('entry-id').value = '';
+            document.getElementById('entry-date').value = '';
+            document.getElementById('entry-location').value = '';
+            document.getElementById('entry-notes').value = '';
+            document.getElementById('scripture-rows-container').innerHTML = '';
+            document.getElementById('note-gen-status').classList.add('hidden');
+        }
 
-        init();
+        function addScriptureRow(data = {}) {
+            const container = document.getElementById('scripture-rows-container');
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-5 gap-2 items-center';
+            row.innerHTML = `
+                <input type="text" placeholder="Book" value="${data.book || ''}" class="col-span-2 border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                <input type="text" placeholder="Chapter:Verse" value="${data.reference || ''}" class="col-span-2 border border-gray-300 rounded px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                <button type="button" class="text-red-500 hover:text-red-700" aria-label="Remove" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            container.appendChild(row);
+        }
+
+        function loadEntries() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                entries = stored ? JSON.parse(stored) : [];
+            } catch (err) {
+                console.error('Failed to parse entries', err);
+                entries = [];
+            }
+        }
+
+        function saveEntries() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        function renderEntries() {
+            const container = document.getElementById('entries-container');
+            container.innerHTML = '';
+            if (!entries.length) {
+                container.innerHTML = '<div class="bg-white border border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-500">No study dates yet. Log your first session!</div>';
+            }
+            const sorted = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+            sorted.forEach(entry => {
+                const card = document.createElement('article');
+                card.className = 'bg-white border border-gray-200 rounded-xl shadow-sm p-6 flex flex-col gap-3';
+                card.innerHTML = `
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <h3 class="text-lg font-bold text-gray-800">${entry.date || 'Undated session'}</h3>
+                        <div class="flex gap-2">
+                            <button class="text-blue-600 font-semibold" onclick="openEditor('${entry.id}')">Edit</button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-500 flex items-center gap-2"><i class="fas fa-location-dot text-gray-400"></i>${entry.location || 'No location recorded'}</p>
+                    <div class="space-y-1">
+                        ${entry.passages.map(passage => `<p class="text-sm text-blue-700 font-semibold">${passage.book || ''} ${passage.reference || ''}</p>`).join('') || '<p class="text-sm text-gray-500">No passages recorded.</p>'}
+                    </div>
+                    <p class="text-sm text-gray-700 whitespace-pre-wrap">${entry.notes || ''}</p>
+                `;
+                container.appendChild(card);
+            });
+            updateStats(sorted);
+        }
+
+        function updateStats(sorted) {
+            document.getElementById('stat-total').textContent = entries.length;
+            if (sorted.length) {
+                const recent = sorted[0];
+                document.getElementById('stat-recent').textContent = recent.passages[0] ? `${recent.passages[0].book || ''} ${recent.passages[0].reference || ''}`.trim() : '—';
+                document.getElementById('stat-location').textContent = recent.location || '—';
+            } else {
+                document.getElementById('stat-recent').textContent = 'None yet';
+                document.getElementById('stat-location').textContent = '-';
+            }
+        }
+
+        function collectPassages() {
+            return [...document.querySelectorAll('#scripture-rows-container .grid')].map(row => {
+                const inputs = row.querySelectorAll('input');
+                return {
+                    book: inputs[0].value.trim(),
+                    reference: inputs[1].value.trim()
+                };
+            }).filter(p => p.book || p.reference);
+        }
+
+        function saveEntry() {
+            const id = document.getElementById('entry-id').value || crypto.randomUUID();
+            const entry = {
+                id,
+                date: document.getElementById('entry-date').value,
+                location: document.getElementById('entry-location').value.trim(),
+                notes: document.getElementById('entry-notes').value.trim(),
+                passages: collectPassages()
+            };
+            const index = entries.findIndex(e => e.id === id);
+            if (index >= 0) entries[index] = entry; else entries.push(entry);
+            saveEntries();
+            renderEntries();
+            switchTab('dashboard');
+        }
+
+        function deleteEntry() {
+            const id = document.getElementById('entry-id').value;
+            entries = entries.filter(e => e.id !== id);
+            saveEntries();
+            renderEntries();
+            switchTab('dashboard');
+        }
+
+        function generateAutoNotes() {
+            const prompt = document.getElementById('ai-prompt').value.trim();
+            const notesField = document.getElementById('entry-notes');
+            const status = document.getElementById('note-gen-status');
+            status.classList.remove('hidden');
+            setTimeout(() => {
+                status.classList.add('hidden');
+                notesField.value += (notesField.value ? '\n\n' : '') + 'Auto-draft idea: Summarize the passage, note key insights, add prayer response.';
+            }, 1200);
+        }
+
+        async function askAI() {
+            const input = document.getElementById('ai-prompt').value.trim();
+            const loading = document.getElementById('ai-loading');
+            const container = document.getElementById('ai-response-container');
+            const output = document.getElementById('ai-response-text');
+            if (!input) {
+                output.textContent = 'Enter a question to receive insight.';
+                container.classList.remove('hidden');
+                return;
+            }
+            loading.classList.remove('hidden');
+            container.classList.add('hidden');
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1200));
+                output.textContent = 'Connect this prompt to your Gemini API endpoint to receive live answers. Meanwhile, reflect on cross-references and trusted commentaries.';
+            } finally {
+                loading.classList.add('hidden');
+                container.classList.remove('hidden');
+            }
+        }
+
+        const bibleBooks = [
+            { name: 'Genesis', chapters: 50 }, { name: 'Exodus', chapters: 40 }, { name: 'Leviticus', chapters: 27 },
+            { name: 'Numbers', chapters: 36 }, { name: 'Deuteronomy', chapters: 34 }, { name: 'Joshua', chapters: 24 },
+            { name: 'Judges', chapters: 21 }, { name: 'Ruth', chapters: 4 }, { name: '1 Samuel', chapters: 31 },
+            { name: '2 Samuel', chapters: 24 }, { name: '1 Kings', chapters: 22 }, { name: '2 Kings', chapters: 25 },
+            { name: '1 Chronicles', chapters: 29 }, { name: '2 Chronicles', chapters: 36 }, { name: 'Ezra', chapters: 10 },
+            { name: 'Nehemiah', chapters: 13 }, { name: 'Esther', chapters: 10 }, { name: 'Job', chapters: 42 },
+            { name: 'Psalms', chapters: 150 }, { name: 'Proverbs', chapters: 31 }, { name: 'Ecclesiastes', chapters: 12 },
+            { name: 'Song of Solomon', chapters: 8 }, { name: 'Isaiah', chapters: 66 }, { name: 'Jeremiah', chapters: 52 },
+            { name: 'Lamentations', chapters: 5 }, { name: 'Ezekiel', chapters: 48 }, { name: 'Daniel', chapters: 12 },
+            { name: 'Hosea', chapters: 14 }, { name: 'Joel', chapters: 3 }, { name: 'Amos', chapters: 9 },
+            { name: 'Obadiah', chapters: 1 }, { name: 'Jonah', chapters: 4 }, { name: 'Micah', chapters: 7 },
+            { name: 'Nahum', chapters: 3 }, { name: 'Habakkuk', chapters: 3 }, { name: 'Zephaniah', chapters: 3 },
+            { name: 'Haggai', chapters: 2 }, { name: 'Zechariah', chapters: 14 }, { name: 'Malachi', chapters: 4 },
+            { name: 'Matthew', chapters: 28 }, { name: 'Mark', chapters: 16 }, { name: 'Luke', chapters: 24 },
+            { name: 'John', chapters: 21 }, { name: 'Acts', chapters: 28 }, { name: 'Romans', chapters: 16 },
+            { name: '1 Corinthians', chapters: 16 }, { name: '2 Corinthians', chapters: 13 }, { name: 'Galatians', chapters: 6 },
+            { name: 'Ephesians', chapters: 6 }, { name: 'Philippians', chapters: 4 }, { name: 'Colossians', chapters: 4 },
+            { name: '1 Thessalonians', chapters: 5 }, { name: '2 Thessalonians', chapters: 3 }, { name: '1 Timothy', chapters: 6 },
+            { name: '2 Timothy', chapters: 4 }, { name: 'Titus', chapters: 3 }, { name: 'Philemon', chapters: 1 },
+            { name: 'Hebrews', chapters: 13 }, { name: 'James', chapters: 5 }, { name: '1 Peter', chapters: 5 },
+            { name: '2 Peter', chapters: 3 }, { name: '1 John', chapters: 5 }, { name: '2 John', chapters: 1 },
+            { name: '3 John', chapters: 1 }, { name: 'Jude', chapters: 1 }, { name: 'Revelation', chapters: 22 }
+        ];
+
+        function populateBibleBooks() {
+            const bookSelect = document.getElementById('bible-book-select');
+            const chapterSelect = document.getElementById('bible-chapter-select');
+            if (!bookSelect) return;
+            bookSelect.innerHTML = '<option value="">Select book</option>';
+            bibleBooks.forEach(book => {
+                const option = document.createElement('option');
+                option.value = book.name;
+                option.textContent = book.name;
+                bookSelect.appendChild(option);
+            });
+            chapterSelect.innerHTML = '';
+        }
+
+        async function loadBibleChapter(bookName, chapterNumber) {
+            if (!bookName) return;
+            const book = bibleBooks.find(b => b.name === bookName);
+            if (!book) return;
+            const chapterSelect = document.getElementById('bible-chapter-select');
+            chapterSelect.innerHTML = '';
+            for (let i = 1; i <= book.chapters; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `Chapter ${i}`;
+                if (Number(chapterNumber) === i) option.selected = true;
+                chapterSelect.appendChild(option);
+            }
+            const display = document.getElementById('bible-text-display');
+            const loading = document.getElementById('bible-loading');
+            const copyright = document.getElementById('esvopyright');
+            loading.classList.remove('hidden');
+            display.innerHTML = '';
+            copyright.classList.add('hidden');
+            const token = localStorage.getItem('esv-api-token');
+            if (!token) {
+                loading.classList.add('hidden');
+                display.innerHTML = '<p class="text-sm text-gray-600">Store your ESV API token in localStorage using key <code>esv-api-token</code> to enable direct scripture fetching.</p>';
+                return;
+            }
+            try {
+                const passage = `${bookName} ${chapterNumber}`;
+                const response = await fetch(`https://api.esv.org/v3/passage/text/?q=${encodeURIComponent(passage)}&include-verse-numbers=true`, {
+                    headers: { 'Authorization': `Token ${token}` }
+                });
+                const data = await response.json();
+                if (data && data.passages) {
+                    display.innerHTML = data.passages.map(chunk => `<div class="mb-6">${chunk.replace(/\n/g, '<br>')}</div>`).join('');
+                    copyright.classList.remove('hidden');
+                } else {
+                    display.textContent = 'No text returned for this request.';
+                }
+            } catch (err) {
+                console.error(err);
+                display.textContent = 'Failed to load passage. Check your token and network.';
+            } finally {
+                loading.classList.add('hidden');
+            }
+        }
+
+        function changeChapter(offset) {
+            const book = document.getElementById('bible-book-select').value;
+            if (!book) return;
+            const chapterSelect = document.getElementById('bible-chapter-select');
+            const current = Number(chapterSelect.value || 1);
+            const bookMeta = bibleBooks.find(b => b.name === book);
+            let next = current + offset;
+            if (next < 1) next = 1;
+            if (next > bookMeta.chapters) next = bookMeta.chapters;
+            chapterSelect.value = next;
+            loadBibleChapter(book, next);
+        }
+
+        const youVersionBooks = bibleBooks.map((book, index) => ({ name: book.name, id: index + 1, chapters: book.chapters }));
+
+        function populateYvBooks() {
+            const bookSelect = document.getElementById('yv-book-select');
+            const chapterSelect = document.getElementById('yv-chapter-select');
+            if (!bookSelect) return;
+            youVersionBooks.forEach(book => {
+                const option = document.createElement('option');
+                option.value = book.id;
+                option.textContent = book.name;
+                bookSelect.appendChild(option);
+            });
+            chapterSelect.innerHTML = '';
+        }
+
+        function loadYvChapter() {
+            const bookSelect = document.getElementById('yv-book-select');
+            const chapterSelect = document.getElementById('yv-chapter-select');
+            const version = document.getElementById('yv-version-select').value;
+            const bookId = Number(bookSelect.value);
+            if (!bookId) return;
+            const book = youVersionBooks.find(b => b.id === bookId);
+            chapterSelect.innerHTML = '';
+            for (let i = 1; i <= book.chapters; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `Chapter ${i}`;
+                chapterSelect.appendChild(option);
+            }
+            const chapter = Number(chapterSelect.value || 1);
+            const content = document.getElementById('yv-content');
+            content.innerHTML = `
+                <p class="text-sm text-gray-600">Ready to open ${book.name} ${chapter} in the YouVersion app.</p>
+                <p class="text-xs text-gray-500 mt-4">Version ID ${version} • Book ID ${bookId}</p>
+            `;
+        }
+
+        function buildYvUrl() {
+            const version = document.getElementById('yv-version-select').value;
+            const book = document.getElementById('yv-book-select').value;
+            const chapter = document.getElementById('yv-chapter-select').value || 1;
+            return `https://www.bible.com/bible/${version}/${book}.${chapter}`;
+        }
+
+        function openInYouVersion() {
+            const url = buildYvUrl();
+            window.open(url, '_blank');
+        }
+
+        function copyYvLink() {
+            const url = buildYvUrl();
+            navigator.clipboard.writeText(url).then(() => {
+                alert('YouVersion link copied to clipboard');
+            });
+        }
+
+        function initSketchpad() {
+            const canvas = document.getElementById('sketchpad-canvas');
+            if (!canvas) return;
+            const resize = () => {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const dataUrl = canvas.toDataURL();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                ctx = canvas.getContext('2d');
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                img.src = dataUrl;
+            };
+            window.addEventListener('resize', resize);
+            resize();
+            canvas.addEventListener('pointerdown', startDraw);
+            canvas.addEventListener('pointermove', draw);
+            canvas.addEventListener('pointerup', endDraw);
+            canvas.addEventListener('pointerleave', endDraw);
+        }
+
+        function getCanvasPos(evt) {
+            const canvas = document.getElementById('sketchpad-canvas');
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: evt.clientX - rect.left,
+                y: evt.clientY - rect.top
+            };
+        }
+
+        function startDraw(evt) {
+            drawing = true;
+            lastPos = getCanvasPos(evt);
+        }
+
+        function draw(evt) {
+            if (!drawing) return;
+            const canvas = document.getElementById('sketchpad-canvas');
+            const pos = getCanvasPos(evt);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            const size = Number(document.getElementById('sketchpad-size').value);
+            if (currentTool === 'pen') {
+                ctx.strokeStyle = document.getElementById('sketchpad-color').value;
+                ctx.globalCompositeOperation = 'source-over';
+            } else {
+                ctx.strokeStyle = 'rgba(255,255,255,1)';
+                ctx.globalCompositeOperation = 'destination-out';
+            }
+            ctx.lineWidth = size;
+            ctx.beginPath();
+            ctx.moveTo(lastPos.x, lastPos.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            lastPos = pos;
+        }
+
+        function endDraw() {
+            drawing = false;
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.getElementById('pen-tool').classList.toggle('active', tool === 'pen');
+            document.getElementById('eraser-tool').classList.toggle('active', tool === 'eraser');
+        }
+
+        function clearSketchpad() {
+            const canvas = document.getElementById('sketchpad-canvas');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function downloadSketchpad() {
+            const canvas = document.getElementById('sketchpad-canvas');
+            const link = document.createElement('a');
+            link.download = 'study-sketch.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                alert('Speech synthesis not supported in this browser.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleHandoutEdit() {
+            const view = document.getElementById('handout-view');
+            const edit = document.getElementById('handout-edit');
+            const button = document.getElementById('btn-edit-handout');
+            const editing = edit.classList.contains('hidden');
+            if (editing) {
+                buildHandoutEditor();
+                view.classList.add('hidden');
+                edit.classList.remove('hidden');
+                button.textContent = 'Cancel';
+            } else {
+                view.classList.remove('hidden');
+                edit.classList.add('hidden');
+                button.textContent = 'Edit';
+            }
+        }
+
+        function addHandoutSection(data = { heading: '', body: '' }) {
+            const container = document.getElementById('handout-editor-rows');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3';
+            wrapper.innerHTML = `
+                <input type="text" value="${data.heading || ''}" placeholder="Heading" class="w-full border border-gray-300 rounded px-3 py-2">
+                <textarea rows="3" placeholder="Content" class="w-full border border-gray-300 rounded px-3 py-2">${data.body || ''}</textarea>
+                <div class="flex justify-end"><button class="text-red-500" type="button" onclick="this.closest('div.bg-gray-50').remove()"><i class="fas fa-trash"></i> Remove</button></div>
+            `;
+            container.appendChild(wrapper);
+        }
+
+        function buildHandoutEditor() {
+            const container = document.getElementById('handout-editor-rows');
+            container.innerHTML = '';
+            const data = JSON.parse(localStorage.getItem(HANDOUT_KEY) || '[]');
+            if (!data.length) {
+                addHandoutSection();
+            } else {
+                data.forEach(section => addHandoutSection(section));
+            }
+        }
+
+        function saveHandout() {
+            const sections = [...document.querySelectorAll('#handout-editor-rows > div')].map(section => {
+                const [heading, body] = section.querySelectorAll('input, textarea');
+                return {
+                    heading: heading.value.trim(),
+                    body: body.value.trim()
+                };
+            }).filter(section => section.heading || section.body);
+            localStorage.setItem(HANDOUT_KEY, JSON.stringify(sections));
+            loadHandout();
+            toggleHandoutEdit();
+        }
+
+        function loadHandout() {
+            const container = document.getElementById('handout-content-container');
+            if (!container) return;
+            container.innerHTML = '';
+            const sections = JSON.parse(localStorage.getItem(HANDOUT_KEY) || '[]');
+            if (!sections.length) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">No custom sections yet. Click edit to build your handout.</p>';
+                return;
+            }
+            sections.forEach(section => {
+                const block = document.createElement('div');
+                block.innerHTML = `
+                    <h3 class="text-lg font-bold text-gray-800">${section.heading}</h3>
+                    <p class="text-sm text-gray-700 whitespace-pre-wrap">${section.body}</p>
+                `;
+                container.appendChild(block);
+            });
+        }
+
+        function copyCode() {
+            const textarea = document.getElementById('source-display');
+            textarea.select();
+            document.execCommand('copy');
+            alert('Source copied to clipboard.');
+        }
+
+        function loadSourceCode() {
+            const textarea = document.getElementById('source-display');
+            if (textarea) textarea.value = document.documentElement.outerHTML;
+        }
     </script>
 </body>
 </html>
